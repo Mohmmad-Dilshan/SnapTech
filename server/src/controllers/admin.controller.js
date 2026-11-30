@@ -7,6 +7,7 @@ import { env } from '../config/env.js'
 import { setAdminCookie, setAdminRefreshTokenCookie, clearAdminCookies } from '../utils/authCookie.js'
 import { verifyMasterKey, resolveMasterKey, MIN_MASTER_KEY_LENGTH } from '../utils/masterKey.js'
 import { sendEmail, professionalEmailFooter, fetchEmailFooterSettings } from '../utils/mailer.js'
+import { logActivity } from '../utils/activity.js'
 
 // Helper to generate access and refresh tokens
 const generateTokens = async (admin) => {
@@ -1130,13 +1131,12 @@ export const updateAdSpend = async (req, res, next) => {
       }),
     ])
 
-    await logActivity({
-      adminEmail: req.admin?.email || 'admin',
-      action: 'UPDATE',
-      entity: 'AdSpend',
-      details: `Updated Ad Spend: Total ₹${tSpend.toLocaleString('en-IN')} (Google: ₹${gSpend}, Meta: ₹${mSpend})`,
-      metadata: { googleAds: gSpend, metaAds: mSpend, totalAdSpend: tSpend },
-    })
+    await logActivity(
+      req,
+      'UPDATE',
+      'AdSpend',
+      `Updated Ad Spend: Total ₹${tSpend.toLocaleString('en-IN')} (Google: ₹${gSpend}, Meta: ₹${mSpend})`
+    )
 
     res.json({
       status: 'ok',
