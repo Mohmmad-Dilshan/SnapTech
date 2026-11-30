@@ -716,7 +716,7 @@ export default function AdminDashboardPage() {
 
             <div className="bg-purple-50/50 border border-purple-200/60 rounded-xl p-4">
               <div className="flex items-center justify-between">
-                <p className="text-xs text-purple-700 font-bold uppercase tracking-wider">Total Ads Spend</p>
+                <p className="text-xs text-purple-700 font-bold uppercase tracking-wider">Ads &amp; Domain Spend</p>
                 <Link
                   to="/admin/client-projects"
                   className="text-[10px] font-bold text-purple-700 hover:underline"
@@ -727,7 +727,7 @@ export default function AdminDashboardPage() {
               <p className="text-2xl font-black text-purple-900 mt-1 font-mono">
                 ₹{isLoading ? '…' : (data?.totalAdSpend || 0).toLocaleString('en-IN')}
               </p>
-              <p className="text-[11px] text-purple-600 font-medium mt-1">Google &amp; Meta ad campaigns</p>
+              <p className="text-[11px] text-purple-600 font-medium mt-1">Google, Meta &amp; Domain Buy</p>
             </div>
 
             <div className="bg-linear-to-br from-slate-900 to-blue-950 text-white rounded-xl p-4 border border-slate-800">

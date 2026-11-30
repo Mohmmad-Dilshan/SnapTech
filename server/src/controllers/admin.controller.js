@@ -824,6 +824,7 @@ export const getDashboardStats = async (req, res, next) => {
                   'facebook',
                   'ads_google_spend',
                   'ads_meta_spend',
+                  'ads_domain_spend',
                   'ads_total_spend',
                   'ads_notes',
                 ],
@@ -901,14 +902,16 @@ export const getDashboardStats = async (req, res, next) => {
 
     const gSpendSetting = siteSettings.find((s) => s.key === 'ads_google_spend')?.value
     const mSpendSetting = siteSettings.find((s) => s.key === 'ads_meta_spend')?.value
+    const dSpendSetting = siteSettings.find((s) => s.key === 'ads_domain_spend')?.value
     const tSpendSetting = siteSettings.find((s) => s.key === 'ads_total_spend')?.value
 
     const googleAdsSpend = parseFloat(gSpendSetting) || 0
     const metaAdsSpend = parseFloat(mSpendSetting) || 0
+    const domainSpend = parseFloat(dSpendSetting) || 0
     const totalAdSpend =
       tSpendSetting !== undefined && tSpendSetting !== ''
         ? parseFloat(tSpendSetting) || 0
-        : googleAdsSpend + metaAdsSpend
+        : googleAdsSpend + metaAdsSpend + domainSpend
     const netAccountBalance = Math.max(0, totalPaidRevenue - totalAdSpend)
 
     const projectsInDev = (clientProjects || []).filter((p) => {
@@ -1020,6 +1023,7 @@ export const getDashboardStats = async (req, res, next) => {
         totalClients: totalClientsCount,
         googleAdsSpend,
         metaAdsSpend,
+        domainSpend,
         totalAdSpend,
         netAccountBalance,
         projectsInDev,
@@ -1070,7 +1074,7 @@ export const getAdSpend = async (req, res, next) => {
   try {
     const settings = await prisma.siteSetting.findMany({
       where: {
-        key: { in: ['ads_google_spend', 'ads_meta_spend', 'ads_total_spend', 'ads_notes'] },
+        key: { in: ['ads_google_spend', 'ads_meta_spend', 'ads_domain_spend', 'ads_total_spend', 'ads_notes'] },
       },
     })
     const data = {}
@@ -1079,16 +1083,18 @@ export const getAdSpend = async (req, res, next) => {
     })
     const googleAds = parseFloat(data.ads_google_spend) || 0
     const metaAds = parseFloat(data.ads_meta_spend) || 0
+    const domainSpend = parseFloat(data.ads_domain_spend) || 0
     const totalAdSpend =
       data.ads_total_spend !== undefined && data.ads_total_spend !== ''
         ? parseFloat(data.ads_total_spend) || 0
-        : googleAds + metaAds
+        : googleAds + metaAds + domainSpend
 
     res.json({
       status: 'ok',
       data: {
         googleAds,
         metaAds,
+        domainSpend,
         totalAdSpend,
         notes: data.ads_notes || '',
       },
@@ -1100,13 +1106,14 @@ export const getAdSpend = async (req, res, next) => {
 
 export const updateAdSpend = async (req, res, next) => {
   try {
-    const { googleAds = 0, metaAds = 0, totalAdSpend, notes = '' } = req.body
+    const { googleAds = 0, metaAds = 0, domainSpend = 0, totalAdSpend, notes = '' } = req.body
     const gSpend = parseFloat(googleAds) || 0
     const mSpend = parseFloat(metaAds) || 0
+    const dSpend = parseFloat(domainSpend) || 0
     const tSpend =
       totalAdSpend !== undefined && totalAdSpend !== ''
         ? parseFloat(totalAdSpend) || 0
-        : gSpend + mSpend
+        : gSpend + mSpend + dSpend
 
     await Promise.all([
       prisma.siteSetting.upsert({
@@ -1118,6 +1125,11 @@ export const updateAdSpend = async (req, res, next) => {
         where: { key: 'ads_meta_spend' },
         update: { value: String(mSpend) },
         create: { key: 'ads_meta_spend', value: String(mSpend) },
+      }),
+      prisma.siteSetting.upsert({
+        where: { key: 'ads_domain_spend' },
+        update: { value: String(dSpend) },
+        create: { key: 'ads_domain_spend', value: String(dSpend) },
       }),
       prisma.siteSetting.upsert({
         where: { key: 'ads_total_spend' },
@@ -1135,7 +1147,7 @@ export const updateAdSpend = async (req, res, next) => {
       req,
       'UPDATE',
       'AdSpend',
-      `Updated Ad Spend: Total ₹${tSpend.toLocaleString('en-IN')} (Google: ₹${gSpend}, Meta: ₹${mSpend})`
+      `Updated Expenses: Total ₹${tSpend.toLocaleString('en-IN')} (Google: ₹${gSpend}, Meta: ₹${mSpend}, Domain: ₹${dSpend})`
     )
 
     res.json({
@@ -1143,6 +1155,7 @@ export const updateAdSpend = async (req, res, next) => {
       data: {
         googleAds: gSpend,
         metaAds: mSpend,
+        domainSpend: dSpend,
         totalAdSpend: tSpend,
         notes,
       },

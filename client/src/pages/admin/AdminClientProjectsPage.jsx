@@ -186,6 +186,7 @@ export default function AdminClientProjectsPage() {
       netBalance,
       googleAds: adSpendData?.googleAds || 0,
       metaAds: adSpendData?.metaAds || 0,
+      domainSpend: adSpendData?.domainSpend || 0,
     }
   }, [projects, adSpendData])
 
@@ -317,10 +318,10 @@ export default function AdminClientProjectsPage() {
           <p className="text-[11px] text-blue-600 font-medium mt-1">Combined budget of all client projects</p>
         </div>
 
-        {/* Total Ad Spend */}
+        {/* Total Ad & Domain Spend */}
         <div className="bg-purple-50/60 border border-purple-200/80 rounded-2xl p-5 shadow-xs relative group">
           <div className="flex items-center justify-between">
-            <span className="text-[11px] font-bold uppercase tracking-wider text-purple-700">Total Ads Spend</span>
+            <span className="text-[11px] font-bold uppercase tracking-wider text-purple-700">Ads &amp; Domain Spend</span>
             <button
               onClick={() => setShowAdSpendModal(true)}
               className="text-[10px] font-bold text-purple-700 bg-purple-100 hover:bg-purple-200 px-2 py-0.5 rounded-md cursor-pointer transition-colors"
@@ -332,7 +333,7 @@ export default function AdminClientProjectsPage() {
             ₹{stats.totalAdSpend.toLocaleString('en-IN')}
           </p>
           <p className="text-[11px] text-purple-600 font-medium mt-1">
-            Google: ₹{stats.googleAds.toLocaleString('en-IN')} • Meta: ₹{stats.metaAds.toLocaleString('en-IN')}
+            Google: ₹{stats.googleAds.toLocaleString('en-IN')} • Meta: ₹{stats.metaAds.toLocaleString('en-IN')} • Domain: ₹{stats.domainSpend.toLocaleString('en-IN')}
           </p>
         </div>
 
@@ -949,17 +950,20 @@ function ProjectModal({ initial, onClose, onSave, isLoading }) {
 function AdSpendModal({ initial, onClose, onSave, isLoading }) {
   const [googleAds, setGoogleAds] = useState(initial?.googleAds ?? '')
   const [metaAds, setMetaAds] = useState(initial?.metaAds ?? '')
+  const [domainSpend, setDomainSpend] = useState(initial?.domainSpend ?? '')
   const [notes, setNotes] = useState(initial?.notes || '')
 
   const g = parseMoney(googleAds)
   const m = parseMoney(metaAds)
-  const total = g + m
+  const d = parseMoney(domainSpend)
+  const total = g + m + d
 
   const handleSave = (e) => {
     e.preventDefault()
     onSave({
       googleAds: g,
       metaAds: m,
+      domainSpend: d,
       totalAdSpend: total,
       notes: notes.trim(),
     })
@@ -1017,8 +1021,23 @@ function AdSpendModal({ initial, onClose, onSave, isLoading }) {
               />
             </div>
 
+            <div>
+              <label className="text-[11px] font-bold text-gray-700 block mb-1">
+                Domain Buy / Hosting Spend (₹)
+              </label>
+              <input
+                type="number"
+                min="0"
+                step="any"
+                placeholder="e.g. 1200"
+                value={domainSpend}
+                onChange={(e) => setDomainSpend(e.target.value)}
+                className="w-full px-3 py-2 text-xs font-mono font-bold border border-gray-200 rounded-xl bg-gray-50/50 focus:bg-white focus:outline-none focus:border-purple-500"
+              />
+            </div>
+
             <div className="bg-purple-50/60 border border-purple-200 rounded-xl p-3 flex items-center justify-between">
-              <span className="text-xs font-bold text-purple-900">Total Calculated Ad Spend:</span>
+              <span className="text-xs font-bold text-purple-900">Total Calculated Expense:</span>
               <span className="text-sm font-mono font-black text-purple-900">
                 ₹{total.toLocaleString('en-IN')}
               </span>
