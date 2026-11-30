@@ -814,7 +814,18 @@ export const getDashboardStats = async (req, res, next) => {
           prisma.siteSetting.findMany({
             where: {
               key: {
-                in: ['phone', 'email', 'address', 'linkedin', 'instagram', 'facebook'],
+                in: [
+                  'phone',
+                  'email',
+                  'address',
+                  'linkedin',
+                  'instagram',
+                  'facebook',
+                  'ads_google_spend',
+                  'ads_meta_spend',
+                  'ads_total_spend',
+                  'ads_notes',
+                ],
               },
             },
           }),
@@ -840,15 +851,82 @@ export const getDashboardStats = async (req, res, next) => {
       safeQuery(() => prisma.client.count(), 0),
     ])
 
-    const totalPaidRevenue = (billingMilestones || [])
+    const parseMoney = (val) => {
+      if (typeof val === 'number') return isNaN(val) ? 0 : val
+      if (!val) return 0
+      const cleaned = String(val).replace(/[^0-9.]/g, '')
+      const num = parseFloat(cleaned)
+      return isNaN(num) ? 0 : num
+    }
+
+    let clientProjectsPaid = 0
+    let clientProjectsPending = 0
+    let clientProjectsBudget = 0
+    const clientNamesSet = new Set()
+
+    ;(clientProjects || []).forEach((p) => {
+      const b = parseMoney(p.budget)
+      const r = parseMoney(p.paymentReceived)
+      let pending = parseMoney(p.paymentPending)
+      if (!pending && b > r) {
+        pending = b - r
+      }
+      clientProjectsBudget += b
+      clientProjectsPaid += r
+      clientProjectsPending += pending
+
+      if (p.clientName && p.clientName.trim()) {
+        clientNamesSet.add(p.clientName.trim().toLowerCase())
+      }
+      if (p.clientId) {
+        clientNamesSet.add(p.clientId)
+      }
+    })
+
+    const milestonesPaid = (billingMilestones || [])
       .filter((m) => m.status === 'PAID')
       .reduce((sum, m) => sum + (m.amount || 0), 0)
 
-    const totalPendingReceivables = (billingMilestones || [])
+    const milestonesPending = (billingMilestones || [])
       .filter((m) => m.status === 'PENDING' || m.status === 'OVERDUE')
       .reduce((sum, m) => sum + (m.amount || 0), 0)
 
-    const totalBillingVolume = (billingMilestones || []).reduce((sum, m) => sum + (m.amount || 0), 0)
+    const milestonesTotal = (billingMilestones || []).reduce((sum, m) => sum + (m.amount || 0), 0)
+
+    const totalPaidRevenue = clientProjectsPaid + milestonesPaid
+    const totalPendingReceivables = clientProjectsPending + milestonesPending
+    const totalBillingVolume = clientProjectsBudget > 0 ? clientProjectsBudget : milestonesTotal
+    const totalClientsCount = Math.max(totalClients || 0, clientNamesSet.size)
+
+    const gSpendSetting = siteSettings.find((s) => s.key === 'ads_google_spend')?.value
+    const mSpendSetting = siteSettings.find((s) => s.key === 'ads_meta_spend')?.value
+    const tSpendSetting = siteSettings.find((s) => s.key === 'ads_total_spend')?.value
+
+    const googleAdsSpend = parseFloat(gSpendSetting) || 0
+    const metaAdsSpend = parseFloat(mSpendSetting) || 0
+    const totalAdSpend =
+      tSpendSetting !== undefined && tSpendSetting !== ''
+        ? parseFloat(tSpendSetting) || 0
+        : googleAdsSpend + metaAdsSpend
+    const netAccountBalance = Math.max(0, totalPaidRevenue - totalAdSpend)
+
+    const projectsInDev = (clientProjects || []).filter((p) => {
+      return (
+        p.status !== 'COMPLETED' &&
+        p.devStage !== 'DEPLOYMENT' &&
+        p.devStage !== 'COMPLETED' &&
+        (!p.devStage || !p.devStage.includes('Production Launch'))
+      )
+    }).length
+
+    const projectsDelivered = (clientProjects || []).filter((p) => {
+      return (
+        p.status === 'COMPLETED' ||
+        p.devStage === 'DEPLOYMENT' ||
+        p.devStage === 'COMPLETED' ||
+        (p.devStage && p.devStage.includes('Production Launch'))
+      )
+    }).length
 
     const activeProjectsCount = (clientProjects || []).filter((p) => p.status !== 'COMPLETED').length
     const now = new Date()
@@ -938,7 +1016,26 @@ export const getDashboardStats = async (req, res, next) => {
         totalPaidRevenue,
         totalPendingReceivables,
         totalBillingVolume,
-        totalClients,
+        totalClients: totalClientsCount,
+        googleAdsSpend,
+        metaAdsSpend,
+        totalAdSpend,
+        netAccountBalance,
+        projectsInDev,
+        projectsDelivered,
+        clientProjectsSummary: (clientProjects || []).slice(0, 8).map((p) => ({
+          id: p.id,
+          clientName: p.clientName,
+          projectTitle: p.projectTitle,
+          projectType: p.projectType,
+          budget: p.budget,
+          paymentReceived: p.paymentReceived,
+          paymentPending: p.paymentPending,
+          paymentStatus: p.paymentStatus,
+          status: p.status,
+          devStage: p.devStage,
+          deadline: p.deadline,
+        })),
         totalLeads,
         newLeads,
         contactedLeads,
@@ -960,6 +1057,94 @@ export const getDashboardStats = async (req, res, next) => {
         projectStatusDistribution,
         taskStatusDistribution,
         monthlyTrends,
+      },
+    })
+  } catch (err) {
+    next(err)
+  }
+}
+
+// ── Ad Spend & Marketing Analytics ──────────────────────────────────
+export const getAdSpend = async (req, res, next) => {
+  try {
+    const settings = await prisma.siteSetting.findMany({
+      where: {
+        key: { in: ['ads_google_spend', 'ads_meta_spend', 'ads_total_spend', 'ads_notes'] },
+      },
+    })
+    const data = {}
+    settings.forEach((s) => {
+      data[s.key] = s.value
+    })
+    const googleAds = parseFloat(data.ads_google_spend) || 0
+    const metaAds = parseFloat(data.ads_meta_spend) || 0
+    const totalAdSpend =
+      data.ads_total_spend !== undefined && data.ads_total_spend !== ''
+        ? parseFloat(data.ads_total_spend) || 0
+        : googleAds + metaAds
+
+    res.json({
+      status: 'ok',
+      data: {
+        googleAds,
+        metaAds,
+        totalAdSpend,
+        notes: data.ads_notes || '',
+      },
+    })
+  } catch (err) {
+    next(err)
+  }
+}
+
+export const updateAdSpend = async (req, res, next) => {
+  try {
+    const { googleAds = 0, metaAds = 0, totalAdSpend, notes = '' } = req.body
+    const gSpend = parseFloat(googleAds) || 0
+    const mSpend = parseFloat(metaAds) || 0
+    const tSpend =
+      totalAdSpend !== undefined && totalAdSpend !== ''
+        ? parseFloat(totalAdSpend) || 0
+        : gSpend + mSpend
+
+    await Promise.all([
+      prisma.siteSetting.upsert({
+        where: { key: 'ads_google_spend' },
+        update: { value: String(gSpend) },
+        create: { key: 'ads_google_spend', value: String(gSpend) },
+      }),
+      prisma.siteSetting.upsert({
+        where: { key: 'ads_meta_spend' },
+        update: { value: String(mSpend) },
+        create: { key: 'ads_meta_spend', value: String(mSpend) },
+      }),
+      prisma.siteSetting.upsert({
+        where: { key: 'ads_total_spend' },
+        update: { value: String(tSpend) },
+        create: { key: 'ads_total_spend', value: String(tSpend) },
+      }),
+      prisma.siteSetting.upsert({
+        where: { key: 'ads_notes' },
+        update: { value: String(notes || '') },
+        create: { key: 'ads_notes', value: String(notes || '') },
+      }),
+    ])
+
+    await logActivity({
+      adminEmail: req.admin?.email || 'admin',
+      action: 'UPDATE',
+      entity: 'AdSpend',
+      details: `Updated Ad Spend: Total ₹${tSpend.toLocaleString('en-IN')} (Google: ₹${gSpend}, Meta: ₹${mSpend})`,
+      metadata: { googleAds: gSpend, metaAds: mSpend, totalAdSpend: tSpend },
+    })
+
+    res.json({
+      status: 'ok',
+      data: {
+        googleAds: gSpend,
+        metaAds: mSpend,
+        totalAdSpend: tSpend,
+        notes,
       },
     })
   } catch (err) {

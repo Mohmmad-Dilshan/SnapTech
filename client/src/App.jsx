@@ -123,6 +123,7 @@ const AdminCareersPage = lazyWithRetry(() => import('@/pages/admin/AdminCareersP
 const AdminLegalPage = lazyWithRetry(() => import('@/pages/admin/AdminLegalPage'))
 const AdminIntegrationPage = lazyWithRetry(() => import('@/pages/admin/AdminIntegrationPage'))
 const AdminBackupPage = lazyWithRetry(() => import('@/pages/admin/AdminBackupPage'))
+const AdminCompanyDevelopmentPage = lazyWithRetry(() => import('@/pages/admin/AdminCompanyDevelopmentPage'))
 const AdminClientProjectsPage = lazyWithRetry(() => import('@/pages/admin/AdminClientProjectsPage'))
 const AdminTasksPage = lazyWithRetry(() => import('@/pages/admin/AdminTasksPage'))
 const AdminTicketsPage = lazyWithRetry(() => import('@/pages/admin/AdminTicketsPage'))
@@ -338,6 +339,22 @@ export default function App() {
             element={
               <Suspense fallback={<PageFallback />}>
                 <AdminHelpPage />
+              </Suspense>
+            }
+          />
+          <Route
+            path="company-development"
+            element={
+              <Suspense fallback={<PageFallback />}>
+                <AdminCompanyDevelopmentPage />
+              </Suspense>
+            }
+          />
+          <Route
+            path="company-projects"
+            element={
+              <Suspense fallback={<PageFallback />}>
+                <AdminCompanyDevelopmentPage />
               </Suspense>
             }
           />

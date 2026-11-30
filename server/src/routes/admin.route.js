@@ -116,6 +116,8 @@ import {
   adminLogout,
   getMe,
   getDashboardStats,
+  getAdSpend,
+  updateAdSpend,
   changePassword,
   changeEmail,
   changeMasterKey,
@@ -532,8 +534,10 @@ router.post(
 
 router.get('/master-key-hint', verifyToken, requireRole('SUPER_ADMIN'), getMasterKeyHint)
 
-// ── Dashboard stats ────────────────────────────────────────────
+// ── Dashboard stats & Ad Spend ────────────────────────────────────
 router.get('/stats', verifyToken, requireRole('ADMIN', 'SUPER_ADMIN', 'STAFF'), getDashboardStats)
+router.get('/ad-spend', verifyToken, requireRole('ADMIN', 'SUPER_ADMIN', 'STAFF'), getAdSpend)
+router.patch('/ad-spend', verifyToken, requireRole('ADMIN', 'SUPER_ADMIN'), updateAdSpend)
 
 // ── Leads ──────────────────────────────────────────────────────
 router.get('/leads', verifyToken, requireRole('ADMIN', 'SUPER_ADMIN', 'STAFF'), getLeads)

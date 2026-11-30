@@ -41,6 +41,7 @@ import {
   Share2,
   DollarSign,
   Mail,
+  Code2,
 } from 'lucide-react'
 import { api } from '@/utils/api'
 import { useQuery } from '@tanstack/react-query'
@@ -82,6 +83,7 @@ const NAV_GROUPS = [
   {
     label: 'Work Management',
     items: [
+      { to: '/admin/company-development', icon: Code2, label: 'Company Development', roles: ['ADMIN', 'SUPER_ADMIN', 'STAFF'] },
       { to: '/admin/client-projects', icon: FolderKanban, label: 'Client Projects', roles: ['ADMIN', 'SUPER_ADMIN', 'STAFF'] },
       { to: '/admin/tasks', icon: CheckSquare, label: 'Tasks', roles: ['ADMIN', 'SUPER_ADMIN', 'STAFF'] },
       { to: '/admin/tickets', icon: MessageSquare, label: 'Support Tickets', badge: 'tickets', roles: ['ADMIN', 'SUPER_ADMIN', 'STAFF'] },
@@ -128,6 +130,7 @@ const PAGE_TITLES = {
   '/admin/backup': 'Data Backup',
   '/admin/settings': 'Account',
   '/admin/help': 'Help / Guide',
+  '/admin/company-development': 'Company Development',
   '/admin/client-projects': 'Client Projects',
   '/admin/tasks': 'Tasks',
   '/admin/notes': 'Notes',

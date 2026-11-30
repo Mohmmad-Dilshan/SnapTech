@@ -29,6 +29,12 @@ import {
   X,
   History,
   Eye,
+  Wallet,
+  Megaphone,
+  Code2,
+  CheckCircle2,
+  DollarSign,
+  Layers,
 } from 'lucide-react'
 import { api } from '@/utils/api'
 import { SEO } from '@/components/ui'
@@ -140,6 +146,13 @@ const QUICK_ACTIONS = [
     icon: FolderKanban,
     color: 'text-blue-600',
     bg: 'bg-blue-50',
+  },
+  {
+    label: 'Company Dev',
+    to: '/admin/company-development',
+    icon: Code2,
+    color: 'text-indigo-600',
+    bg: 'bg-indigo-50',
   },
   {
     label: 'Blog Posts',
@@ -659,29 +672,35 @@ export default function AdminDashboardPage() {
         )}
 
         {/* ── Financial Revenue Summary (Super Admin & Admin) ── */}
-        <div className="bg-white rounded-2xl border border-gray-200 p-6 shadow-sm space-y-4">
+        <div className="bg-white rounded-2xl border border-gray-200 p-6 shadow-sm space-y-5">
           <div className="flex items-center justify-between flex-wrap gap-2 border-b border-gray-100 pb-3">
             <div className="flex items-center gap-2">
               <TrendingUp className="w-5 h-5 text-emerald-600" />
-              <h2 className="font-heading text-base font-bold text-gray-900">Financial Revenue & Collections Overview</h2>
+              <h2 className="font-heading text-base font-bold text-gray-900">Financial Revenue &amp; Collections Overview</h2>
             </div>
-            <span className="text-xs font-semibold px-2.5 py-1 bg-emerald-50 text-emerald-700 border border-emerald-100 rounded-full">
-              Real-time Business Financials
-            </span>
+            <div className="flex items-center gap-2">
+              <Link
+                to="/admin/client-projects"
+                className="text-xs font-semibold px-2.5 py-1 bg-blue-50 text-brand-blue hover:bg-blue-100 border border-blue-200 rounded-full transition-colors flex items-center gap-1"
+              >
+                <span>Client Projects Hub</span>
+                <ArrowRight className="w-3 h-3" />
+              </Link>
+            </div>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
             <div className="bg-emerald-50/50 border border-emerald-200/60 rounded-xl p-4">
               <p className="text-xs text-emerald-700 font-bold uppercase tracking-wider">Total Paid Revenue</p>
-              <p className="text-2xl font-black text-emerald-800 mt-1">
+              <p className="text-2xl font-black text-emerald-800 mt-1 font-mono">
                 ₹{isLoading ? '…' : (data?.totalPaidRevenue || 0).toLocaleString('en-IN')}
               </p>
-              <p className="text-[11px] text-emerald-600 font-medium mt-1">Collected from paid milestones</p>
+              <p className="text-[11px] text-emerald-600 font-medium mt-1">Collected from client projects</p>
             </div>
 
             <div className="bg-amber-50/50 border border-amber-200/60 rounded-xl p-4">
               <p className="text-xs text-amber-700 font-bold uppercase tracking-wider">Pending Receivables</p>
-              <p className="text-2xl font-black text-amber-800 mt-1">
+              <p className="text-2xl font-black text-amber-800 mt-1 font-mono">
                 ₹{isLoading ? '…' : (data?.totalPendingReceivables || 0).toLocaleString('en-IN')}
               </p>
               <p className="text-[11px] text-amber-600 font-medium mt-1">Awaiting client payment</p>
@@ -689,20 +708,145 @@ export default function AdminDashboardPage() {
 
             <div className="bg-blue-50/50 border border-blue-200/60 rounded-xl p-4">
               <p className="text-xs text-brand-blue font-bold uppercase tracking-wider">Total Contract Value</p>
-              <p className="text-2xl font-black text-blue-900 mt-1">
+              <p className="text-2xl font-black text-blue-900 mt-1 font-mono">
                 ₹{isLoading ? '…' : (data?.totalBillingVolume || 0).toLocaleString('en-IN')}
               </p>
-              <p className="text-[11px] text-blue-600 font-medium mt-1">Total project milestone volume</p>
+              <p className="text-[11px] text-blue-600 font-medium mt-1">Total client project contracts</p>
             </div>
 
             <div className="bg-purple-50/50 border border-purple-200/60 rounded-xl p-4">
-              <p className="text-xs text-purple-700 font-bold uppercase tracking-wider">Active Client Accounts</p>
-              <p className="text-2xl font-black text-purple-900 mt-1">
-                {isLoading ? '…' : (data?.totalClients || 0)}
+              <div className="flex items-center justify-between">
+                <p className="text-xs text-purple-700 font-bold uppercase tracking-wider">Total Ads Spend</p>
+                <Link
+                  to="/admin/client-projects"
+                  className="text-[10px] font-bold text-purple-700 hover:underline"
+                >
+                  Manage
+                </Link>
+              </div>
+              <p className="text-2xl font-black text-purple-900 mt-1 font-mono">
+                ₹{isLoading ? '…' : (data?.totalAdSpend || 0).toLocaleString('en-IN')}
               </p>
-              <p className="text-[11px] text-purple-600 font-medium mt-1">Clients registered in portal</p>
+              <p className="text-[11px] text-purple-600 font-medium mt-1">Google &amp; Meta ad campaigns</p>
+            </div>
+
+            <div className="bg-linear-to-br from-slate-900 to-blue-950 text-white rounded-xl p-4 border border-slate-800">
+              <div className="flex items-center justify-between">
+                <p className="text-xs text-blue-300 font-bold uppercase tracking-wider">SnapTech Net Account</p>
+                <Wallet className="w-4 h-4 text-emerald-400" />
+              </div>
+              <p className="text-2xl font-black text-emerald-400 mt-1 font-mono">
+                ₹{isLoading ? '…' : (data?.netAccountBalance || 0).toLocaleString('en-IN')}
+              </p>
+              <p className="text-[11px] text-slate-300 font-medium mt-1">Paid Revenue − Ad Expenses</p>
             </div>
           </div>
+
+          {/* Project Delivery Pipeline Bar */}
+          <div className="bg-gray-50/70 border border-gray-150 rounded-xl p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
+            <div className="flex items-center gap-2">
+              <Layers className="w-4 h-4 text-brand-blue" />
+              <span className="font-bold text-gray-800">Project Delivery Pipeline:</span>
+              <span className="px-2 py-0.5 rounded-md bg-blue-100 text-brand-blue font-bold">
+                In Development: {isLoading ? '…' : (data?.projectsInDev ?? 0)}
+              </span>
+              <span className="px-2 py-0.5 rounded-md bg-emerald-100 text-emerald-800 font-bold">
+                Delivered / Live: {isLoading ? '…' : (data?.projectsDelivered ?? 0)}
+              </span>
+              <span className="px-2 py-0.5 rounded-md bg-gray-200 text-gray-700 font-bold">
+                Active Clients: {isLoading ? '…' : (data?.totalClients ?? 0)}
+              </span>
+            </div>
+
+            <div className="flex items-center gap-3">
+              <Link
+                to="/admin/client-projects"
+                className="text-[11px] font-bold text-brand-blue hover:underline flex items-center gap-1"
+              >
+                <span>Client Projects</span>
+                <ArrowRight className="w-3 h-3" />
+              </Link>
+              <span className="text-gray-300">|</span>
+              <Link
+                to="/admin/company-development"
+                className="text-[11px] font-bold text-gray-600 hover:text-gray-900 flex items-center gap-1"
+              >
+                <span>Company Dev Tracker</span>
+                <ArrowRight className="w-3 h-3" />
+              </Link>
+            </div>
+          </div>
+
+          {/* Recent Client Projects Quick Table (if available) */}
+          {data?.clientProjectsSummary && data.clientProjectsSummary.length > 0 && (
+            <div className="pt-2 border-t border-gray-100">
+              <div className="flex items-center justify-between mb-2">
+                <span className="text-[11px] font-bold uppercase tracking-wider text-gray-500">
+                  Recent Client Projects &amp; Receivables
+                </span>
+                <Link
+                  to="/admin/client-projects"
+                  className="text-xs font-bold text-brand-blue hover:underline"
+                >
+                  View All &rarr;
+                </Link>
+              </div>
+              <div className="overflow-x-auto rounded-xl border border-gray-150">
+                <table className="w-full text-left text-xs border-collapse">
+                  <thead>
+                    <tr className="bg-gray-50 text-[10px] text-gray-500 font-bold uppercase tracking-wider border-b border-gray-200">
+                      <th className="py-2 px-3">Client</th>
+                      <th className="py-2 px-3">Project Title</th>
+                      <th className="py-2 px-3">Total Budget</th>
+                      <th className="py-2 px-3">Paid Received</th>
+                      <th className="py-2 px-3">Pending Due</th>
+                      <th className="py-2 px-3">Status</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-gray-100 bg-white">
+                    {data.clientProjectsSummary.slice(0, 5).map((p) => {
+                      const b = Number(String(p.budget || 0).replace(/[^0-9.]/g, '')) || 0
+                      const r = Number(String(p.paymentReceived || 0).replace(/[^0-9.]/g, '')) || 0
+                      let pending = Number(String(p.paymentPending || 0).replace(/[^0-9.]/g, '')) || 0
+                      if (!pending && b > r) pending = b - r
+                      const isDelivered =
+                        p.status === 'COMPLETED' ||
+                        p.devStage === 'DEPLOYMENT' ||
+                        p.devStage === 'COMPLETED' ||
+                        (p.devStage && p.devStage.includes('Production Launch'))
+
+                      return (
+                        <tr key={p.id} className="hover:bg-blue-50/20">
+                          <td className="py-2 px-3 font-bold text-gray-900">{p.clientName}</td>
+                          <td className="py-2 px-3 text-brand-blue font-semibold">{p.projectTitle}</td>
+                          <td className="py-2 px-3 font-mono font-bold text-gray-800">
+                            ₹{b.toLocaleString('en-IN')}
+                          </td>
+                          <td className="py-2 px-3 font-mono font-bold text-emerald-700">
+                            ₹{r.toLocaleString('en-IN')}
+                          </td>
+                          <td className="py-2 px-3 font-mono font-bold text-amber-800">
+                            ₹{pending.toLocaleString('en-IN')}
+                          </td>
+                          <td className="py-2 px-3">
+                            {isDelivered ? (
+                              <span className="inline-flex items-center gap-1 text-[10px] font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full border border-emerald-200">
+                                Delivered
+                              </span>
+                            ) : (
+                              <span className="inline-flex items-center gap-1 text-[10px] font-bold text-brand-blue bg-blue-50 px-2 py-0.5 rounded-full border border-blue-200">
+                                In Dev
+                              </span>
+                            )}
+                          </td>
+                        </tr>
+                      )
+                    })}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          )}
         </div>
 
         {/* ── Stats grid ── */}
@@ -850,7 +994,7 @@ export default function AdminDashboardPage() {
                     {data?.overdueProjectsCount ?? 0} Overdue
                   </p>
                   <Link
-                    to="/admin/client-projects"
+                    to="/admin/company-development"
                     className="text-[11px] text-brand-blue hover:text-blue-800 font-bold inline-flex items-center gap-0.5 mt-2"
                   >
                     Review Deadlines <ArrowRight className="w-3 h-3" />
